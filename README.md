@@ -109,6 +109,16 @@ which is averaged over the orbit.
 
 In both solvers the surface node holds half a layer (finite volume). In the implicit solver the insolation is time-centred like the other terms, which keeps Crank-Nicolson second order in time.
 
+### Depth grid
+
+By default the layers have equal thickness (`n_skin_depths`, `n_layers`). With `layer_grid: geometric` (implicit solver only) the spacing between the nodes grows with depth by a constant factor $r$,
+
+$$h_k = h_1 r^k, \qquad N = \frac{\ln\left(1 + (r-1) Z/h_1\right)}{\ln r},$$
+
+so that a thin first layer $h_1$ resolves the diurnal wave and a few seasonal skin depths $Z$ are still covered with few layers. In the finite-volume form, an interior node holds the slab between the midpoints to its neighbours, and the system stays tridiagonal; with $r = 1$ the scheme is the uniform one.
+
+This matters when the seasonal skin depth is much larger than the diurnal one, i.e. for fast rotators on long orbits. For 2024 YR4 (rotation period 19.5 min, orbital period 4 yr) the ratio is 328: a uniform grid with $h = 0.1$ diurnal skin depths needs about 20 000 layers to reach 6 seasonal skin depths, the geometric grid with $r = 1.05$ needs 143.
+
 ### Linearized emission (comparison with linear theory)
 
 With `linearized_emission: true` (implicit solver), the emission is replaced by its first-order Taylor expansion around a reference temperature $T_0$, both in the energy balance and in the recoil force:
@@ -213,6 +223,10 @@ The Yarkovsky-specific keys are listed below. All other keys (shape model, shado
 | `thermal_inertia`, `density`, `specific_heat_capacity` | | thermal parameters (SI) |
 | `emissivity`, `albedo` | | surface parameters |
 | `n_skin_depths`, `n_layers` | | depth of the 1D grid in diurnal skin depths, and number of layers; cover a few **seasonal** skin depths |
+| `layer_grid` | `uniform` | `uniform`, or `geometric` (implicit solver): spacing growing with depth, see [Depth grid](#depth-grid); `n_layers` is then derived |
+| `first_layer_thickness` | 0.1 | geometric grid: first spacing in diurnal skin depths |
+| `layer_growth_ratio` | 1.05 | geometric grid: ratio $r$ of consecutive spacings |
+| `n_seasonal_skin_depths` | | geometric grid: depth in seasonal skin depths (otherwise `n_skin_depths`, in diurnal ones) |
 | `implicit_timesteps_per_day` | 200 | steps per rotation (implicit solver) |
 | `implicit_theta` | 0.5 | 0.5 is Crank-Nicolson, 1.0 is backward Euler |
 | `a_au`, `ecc` | | orbit |

@@ -3,7 +3,6 @@
 import numpy as np
 from src.utilities.locations import Locations
 import astropy.constants as const
-from scipy.optimize import fsolve
 from src.utilities.tumbling_final_2 import mean_euler_rates, max_angular_speed
 
 
@@ -114,8 +113,9 @@ class Simulation:
         self.skin_depth = (self.thermal_conductivity / (self.density * self.specific_heat_capacity * self.angular_velocity)) ** 0.5
         self.layer_thickness = self.n_skin_depths *  self.skin_depth / self.n_layers
 
-        
+
         self.thermal_diffusivity = self.thermal_conductivity / (self.density * self.specific_heat_capacity)
+        self.setup_layer_grid()
         self.timesteps_per_day = self.calculate_adaptive_timesteps() * t_scale # Adaptive timestep for low thermal inertia stability
         if self.config.temp_solver == 'tempestovsky':
             # The half-layer surface node is stable only for kappa*dt/dz^2 <= ~0.25
@@ -188,47 +188,52 @@ class Simulation:
             return timesteps_cfl
         
         
-    def calculate_layer_thicknesses(D, x1, N):
-    
-        if D/x1 < N: # if the first section is to large so that other must be decreased to reach N sections
-            # we set equidistant division so that the section size is smaller than the required first section x1
-            
-            N = int(np.ceil(D/x1)) + 1 
-            
-            layer_depths = np.linspace(0, D, N)
-        
+    def setup_layer_grid(self):
+        """
+        Depth grid of the heat conduction: self.layer_spacings, the distances between consecutive nodes
+        (n_layers - 1 values; the surface node holds half of the first one). self.layer_thickness is set to
+        the first spacing, which is what the surface energy balance uses.
+
+        layer_grid: "uniform" (default): n_layers nodes, spacing n_skin_depths * skin_depth / n_layers.
+        layer_grid: "geometric" (implicit solver only): the spacings grow with depth by a constant factor,
+            h_k = h_1 * r**k, so the thin diurnal and the thick seasonal temperature wave are both resolved
+            with few layers. n_layers follows from the depth (the config value is not used):
+              first_layer_thickness:  h_1 in diurnal skin depths (default 0.1)
+              layer_growth_ratio:     r (default 1.05; 1 gives a uniform grid)
+              n_seasonal_skin_depths: depth of the domain in seasonal skin depths sqrt(kappa/n), n the mean
+                                      motion; if absent, n_skin_depths (diurnal skin depths) is used
+            The deepest node is at the first depth h_1 * (r**N - 1) / (r - 1) not shallower than requested.
+        """
+        grid = str(getattr(self, 'layer_grid', 'uniform'))
+        if grid == 'uniform':
+            self.layer_spacings = np.full(self.n_layers - 1, self.layer_thickness)
+        elif grid == 'geometric':
+            if self.config.temp_solver != 'tempestovsky_implicit':
+                raise ValueError('layer_grid: geometric needs temp_solver: tempestovsky_implicit')
+            h1 = float(getattr(self, 'first_layer_thickness', 0.1)) * self.skin_depth
+            r = float(getattr(self, 'layer_growth_ratio', 1.05))
+            if r < 1.0:
+                raise ValueError(f'layer_growth_ratio must be >= 1, got {r}')
+            if getattr(self, 'n_seasonal_skin_depths', None) is not None:
+                self.seasonal_skin_depth = np.sqrt(self.thermal_diffusivity / self.mean_motion)
+                depth = float(self.n_seasonal_skin_depths) * self.seasonal_skin_depth
+            else:
+                depth = float(self.n_skin_depths) * self.skin_depth
+            # number of spacings; the small tolerance keeps an exactly matching depth from adding a layer
+            x = depth / h1 if r == 1.0 else np.log1p((r - 1.0) * depth / h1) / np.log(r)
+            n_spacings = max(int(np.ceil(x - 1e-6)), 2)
+            self.layer_spacings = h1 * r ** np.arange(n_spacings)
+            self.n_layers = n_spacings + 1
+            self.layer_thickness = h1
         else:
-            # Funkcija koja vraća grešku za dati r
-            def error(r):
-                return x1 * (r**N - 1) / (r - 1) - D
-        
-            # Početna procena za r
-            initial_guess = 1.1
-            
-            # Izračunaj r pomoću fsolve (Newton-Raphson metoda)
-            r_solution = fsolve(error, initial_guess)[0]
-            
-            
-            
-            # Generiši korake koristeći izračunat r
-            steps = x1 * r_solution ** np.arange(N)
-            
-            # Podesi korake tako da njihov zbir bude tačno D
-            steps *= D / np.sum(steps)
-        
-            # Kreiraj tačke podele
-            layer_depths = np.concatenate(([0], np.cumsum(steps)))
-            
-            dz = np.diff(layer_depths)
-            
-            dz_center_up = (dz[1:-1] + dz[2:]) / 2
-            dz_center_down = (dz[:-2] + dz[1:-1]) / 2
-            # layer_thicknesses = np.insert(layer_thicknesses, 0, layer_depths[0])
-        
-        return dz, dz_center_up, dz_center_down
-        
-        
-    
+            raise ValueError(f'unknown layer_grid "{grid}" (uniform or geometric)')
+        self.layer_depths = np.concatenate(([0.0], np.cumsum(self.layer_spacings)))
+        if grid == 'geometric':
+            print(f'Geometric layer grid: {self.n_layers} nodes, first spacing {self.layer_spacings[0]:.4g} m '
+                  f'({self.layer_spacings[0] / self.skin_depth:.3g} diurnal skin depths), last spacing '
+                  f'{self.layer_spacings[-1]:.4g} m, depth {self.layer_depths[-1]:.4g} m '
+                  f'({self.layer_depths[-1] / self.skin_depth:.4g} diurnal skin depths)')
+
 
 class ThermalData:
     def __init__(self, n_facets, timesteps_per_day, n_layers, max_days, calculate_energy_terms):

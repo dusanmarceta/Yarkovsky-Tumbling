@@ -1,0 +1,6 @@
+new_Y@g1.1: 14330 s
+new_Y@g1.05: 15326 s
+new_Y@g1.03: 16706 s
+Y@g1.1       drift -1.2499574703309485e-05  orbits 5  time 14330.1
+Y@g1.05      drift -1.2496208007932675e-05  orbits 5  time 15325.9
+Y@g1.03      drift -1.2496145609230126e-05  orbits 5  time 16705.8

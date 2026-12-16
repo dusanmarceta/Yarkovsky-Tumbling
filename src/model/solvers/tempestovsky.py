@@ -523,7 +523,8 @@ class YarkovskySolver(TemperatureSolver):
         print('**********************************************')
         
         
-        surface_history = np.zeros([len(areas), simulation.timesteps_per_orbit])
+        # Only the range of the surface temperature over an orbit is kept (a full history would need
+        # n_facets x timesteps_per_orbit values, too much for fast rotators on long orbits)
         
         mean_T = np.zeros(simulation.timesteps_per_orbit)
         mean_insolation = np.zeros(simulation.timesteps_per_orbit)
@@ -568,6 +569,7 @@ class YarkovskySolver(TemperatureSolver):
 
         for orbit in range(max_orbits):
             counter = 0
+            T_surface_min, T_surface_max = np.inf, -np.inf
             if deep_temperature_correction:
                 layer_temperature_sum = np.zeros(thermal_data.layer_temperatures.shape)
 
@@ -630,7 +632,8 @@ class YarkovskySolver(TemperatureSolver):
     
                     surface_temperatures = thermal_data.layer_temperatures[:, 0]
                     # Ovde možeš sačuvati površinsku temperaturu za ovaj trenutak ako ti treba za grafikon
-                    surface_history[:, counter] = surface_temperatures
+                    T_surface_min = np.minimum(T_surface_min, surface_temperatures.min())   # NaN propagates
+                    T_surface_max = np.maximum(T_surface_max, surface_temperatures.max())
                     if deep_temperature_correction:
                         layer_temperature_sum += thermal_data.layer_temperatures
                 
@@ -639,7 +642,7 @@ class YarkovskySolver(TemperatureSolver):
                                                    current_sun_distance[t], 
                                                    surface_temperatures)
                 
-                    mean_T[counter] = np.mean(surface_history[:, counter])
+                    mean_T[counter] = np.mean(surface_temperatures)
                     mean_insolation[counter] = np.mean(precomputed_insolation[:, t])
                 
                     true_anomaly_orbit[counter] = true_anomaly[t]
@@ -682,7 +685,7 @@ class YarkovskySolver(TemperatureSolver):
             drift_history.append(np.mean(drift))
             # surface temperature range of this orbit; a negative or non-finite value means a failed solve
             # (0 K is possible in the first orbit: facets without insolation on the first day start at 0 K)
-            T_surface_min, T_surface_max = np.min(surface_history), np.max(surface_history)
+            T_surface_min, T_surface_max = float(T_surface_min), float(T_surface_max)
             temperatures_valid = bool(np.isfinite(T_surface_min) and np.isfinite(T_surface_max) and T_surface_min >= 0)
 
             if deep_temperature_correction:

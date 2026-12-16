@@ -1,0 +1,32 @@
+new_S1: 108 s
+new_S2: 108 s
+new_S3: 109 s
+new_S1@g1: 92 s
+new_S1@g1.05: 46 s
+new_S1@g1.1: 47 s
+new_AP@g1: 213 s
+new_AP: 216 s
+new_S1@g1.2: 41 s
+new_S3@g1.05: 44 s
+new_S2@g1.05: 46 s
+new_S3@g1.1: 42 s
+new_S3@g1.2: 42 s
+new_AP@g1.1: 80 s
+new_AP@g1.05: 88 s
+new_AP@g1.2: 72 s
+S1           drift 1.1821844743136263e-05  orbits 4  time 107.8
+S2           drift 1.3160800455135596e-05  orbits 4  time 108.4
+S3           drift -2.424575036151426e-06  orbits 4  time 108.8
+AP           drift -8.017591547321696e-06  orbits 4  time 215.6
+S1@g1        drift 1.1821844743124822e-05  orbits 4  time 91.5
+AP@g1        drift -8.017591547321696e-06  orbits 4  time 213.2
+S1@g1.05     drift 1.1830747803948776e-05  orbits 4  time 46.0
+S1@g1.1      drift 1.1836721941726234e-05  orbits 4  time 47.3
+S1@g1.2      drift 1.1850646466904678e-05  orbits 4  time 41.2
+S2@g1.05     drift 1.3170158962010741e-05  orbits 4  time 46.3
+S3@g1.05     drift -2.424375293498931e-06  orbits 4  time 44.3
+S3@g1.1      drift -2.4281178532587694e-06  orbits 4  time 42.0
+S3@g1.2      drift -2.4312607647578326e-06  orbits 4  time 41.6
+AP@g1.05     drift -8.021091368003224e-06  orbits 4  time 88.3
+AP@g1.1      drift -8.023871901749871e-06  orbits 4  time 80.0
+AP@g1.2      drift -8.027357656390543e-06  orbits 4  time 72.2

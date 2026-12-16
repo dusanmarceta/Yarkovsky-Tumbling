@@ -1,0 +1,12 @@
+timing_old_AP: 128 s
+timing_old_S1: 59 s
+AP           drift -8.017591547321696e-06  orbits 4  time 128.4
+S1           drift 1.1821844743136272e-05  orbits 4  time 58.7
+timing_new_AP: 127 s
+timing_new_AP@g1.05: 62 s
+timing_new_S1: 56 s
+timing_new_S1@g1.05: 34 s
+AP           drift -8.017591547321696e-06  orbits 4  time 126.8
+AP@g1.05     drift -8.021091368003224e-06  orbits 4  time 61.8
+S1           drift 1.1821844743136263e-05  orbits 4  time 55.7
+S1@g1.05     drift 1.1830747803948776e-05  orbits 4  time 33.8

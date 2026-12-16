@@ -1,0 +1,404 @@
+Fiksna rotacija sa periodom od 0.3244 h
+izracunati period: 0.32439016666666665
+Geometric layer grid: 143 nodes, first spacing 0.000779 m (0.1 diurnal skin depths), last spacing 0.7573 m, depth 15.89 m (2039 diurnal skin depths)
+
+Derived model parameters:
+Number of timesteps per day: 100
+Layer thickness: 0.0007790352477534617 m
+Thermal inertia: 1000.0 W m^-2 K^-1 s^0.5
+Skin depth: 0.007790352477534616 m
+
+ Number of facets: 80
+Loading existing visible facets...
+Converting visible facets:   0%|          | 0/80 [00:00<?, ?it/s]Converting visible facets: 100%|██████████| 80/80 [00:00<00:00, 808540.53it/s]
+Visible facets load time: 0.00 seconds
+orbital_period: 4.0
+current sunlight direction: [ 1.0000000e+00 -1.2246468e-16  0.0000000e+00]
+current sun distance: 4.179895631908042
+Calculating initial temperatures.
+
+Initial temperatures calculated for 80 facets.
+Saving temps:   0%|          | 0/80 [00:00<?, ?it/s]Saving temps: 100%|██████████| 80/80 [00:00<00:00, 386126.95it/s]
+Initial temperatures saved for all facets.
+Time taken to calculate initial temperatures: 0.19 seconds
+Running main simulation loop.
+
+Convergence target: 0.1 K with mean convergence method.
+
+Day: 0 | Mean Temperature error: 0.017968 K | Max Temp Error: 0.059951 K
+**********************************************
+**********************************************
+**********************************************
+Diurnal Initialization finished
+delta t 11.678046
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+       Seasonal Initialization finished       
+**********************************************
+**********************************************
+**********************************************
+Orbit: 10784627 timesteps in 69 sections (max_insolation_memory_mb = 500)
+Processing orbit section 1 out of 69
+Processing orbit section 2 out of 69
+Processing orbit section 3 out of 69
+Processing orbit section 4 out of 69
+Processing orbit section 5 out of 69
+Processing orbit section 6 out of 69
+Processing orbit section 7 out of 69
+Processing orbit section 8 out of 69
+Processing orbit section 9 out of 69
+Processing orbit section 10 out of 69
+Processing orbit section 11 out of 69
+Processing orbit section 12 out of 69
+Processing orbit section 13 out of 69
+Processing orbit section 14 out of 69
+Processing orbit section 15 out of 69
+Processing orbit section 16 out of 69
+Processing orbit section 17 out of 69
+Processing orbit section 18 out of 69
+Processing orbit section 19 out of 69
+Processing orbit section 20 out of 69
+Processing orbit section 21 out of 69
+Processing orbit section 22 out of 69
+Processing orbit section 23 out of 69
+Processing orbit section 24 out of 69
+Processing orbit section 25 out of 69
+Processing orbit section 26 out of 69
+Processing orbit section 27 out of 69
+Processing orbit section 28 out of 69
+Processing orbit section 29 out of 69
+Processing orbit section 30 out of 69
+Processing orbit section 31 out of 69
+Processing orbit section 32 out of 69
+Processing orbit section 33 out of 69
+Processing orbit section 34 out of 69
+Processing orbit section 35 out of 69
+Processing orbit section 36 out of 69
+Processing orbit section 37 out of 69
+Processing orbit section 38 out of 69
+Processing orbit section 39 out of 69
+Processing orbit section 40 out of 69
+Processing orbit section 41 out of 69
+Processing orbit section 42 out of 69
+Processing orbit section 43 out of 69
+Processing orbit section 44 out of 69
+Processing orbit section 45 out of 69
+Processing orbit section 46 out of 69
+Processing orbit section 47 out of 69
+Processing orbit section 48 out of 69
+Processing orbit section 49 out of 69
+Processing orbit section 50 out of 69
+Processing orbit section 51 out of 69
+Processing orbit section 52 out of 69
+Processing orbit section 53 out of 69
+Processing orbit section 54 out of 69
+Processing orbit section 55 out of 69
+Processing orbit section 56 out of 69
+Processing orbit section 57 out of 69
+Processing orbit section 58 out of 69
+Processing orbit section 59 out of 69
+Processing orbit section 60 out of 69
+Processing orbit section 61 out of 69
+Processing orbit section 62 out of 69
+Processing orbit section 63 out of 69
+Processing orbit section 64 out of 69
+Processing orbit section 65 out of 69
+Processing orbit section 66 out of 69
+Processing orbit section 67 out of 69
+Processing orbit section 68 out of 69
+Processing orbit section 69 out of 69
+Orbit 1: drift = -1.121366e-05 m/s | max deep correction = 172.492 K | T surface 0.0..420.6 K
+Processing orbit section 1 out of 69
+Processing orbit section 2 out of 69
+Processing orbit section 3 out of 69
+Processing orbit section 4 out of 69
+Processing orbit section 5 out of 69
+Processing orbit section 6 out of 69
+Processing orbit section 7 out of 69
+Processing orbit section 8 out of 69
+Processing orbit section 9 out of 69
+Processing orbit section 10 out of 69
+Processing orbit section 11 out of 69
+Processing orbit section 12 out of 69
+Processing orbit section 13 out of 69
+Processing orbit section 14 out of 69
+Processing orbit section 15 out of 69
+Processing orbit section 16 out of 69
+Processing orbit section 17 out of 69
+Processing orbit section 18 out of 69
+Processing orbit section 19 out of 69
+Processing orbit section 20 out of 69
+Processing orbit section 21 out of 69
+Processing orbit section 22 out of 69
+Processing orbit section 23 out of 69
+Processing orbit section 24 out of 69
+Processing orbit section 25 out of 69
+Processing orbit section 26 out of 69
+Processing orbit section 27 out of 69
+Processing orbit section 28 out of 69
+Processing orbit section 29 out of 69
+Processing orbit section 30 out of 69
+Processing orbit section 31 out of 69
+Processing orbit section 32 out of 69
+Processing orbit section 33 out of 69
+Processing orbit section 34 out of 69
+Processing orbit section 35 out of 69
+Processing orbit section 36 out of 69
+Processing orbit section 37 out of 69
+Processing orbit section 38 out of 69
+Processing orbit section 39 out of 69
+Processing orbit section 40 out of 69
+Processing orbit section 41 out of 69
+Processing orbit section 42 out of 69
+Processing orbit section 43 out of 69
+Processing orbit section 44 out of 69
+Processing orbit section 45 out of 69
+Processing orbit section 46 out of 69
+Processing orbit section 47 out of 69
+Processing orbit section 48 out of 69
+Processing orbit section 49 out of 69
+Processing orbit section 50 out of 69
+Processing orbit section 51 out of 69
+Processing orbit section 52 out of 69
+Processing orbit section 53 out of 69
+Processing orbit section 54 out of 69
+Processing orbit section 55 out of 69
+Processing orbit section 56 out of 69
+Processing orbit section 57 out of 69
+Processing orbit section 58 out of 69
+Processing orbit section 59 out of 69
+Processing orbit section 60 out of 69
+Processing orbit section 61 out of 69
+Processing orbit section 62 out of 69
+Processing orbit section 63 out of 69
+Processing orbit section 64 out of 69
+Processing orbit section 65 out of 69
+Processing orbit section 66 out of 69
+Processing orbit section 67 out of 69
+Processing orbit section 68 out of 69
+Processing orbit section 69 out of 69
+Orbit 2: drift = -1.273978e-05 m/s | change = -1.526e-06 m/s | error = 1.526e-06 m/s (1.20e-01 rel.) | max deep correction = 30.212 K | T surface 61.2..420.7 K
+Processing orbit section 1 out of 69
+Processing orbit section 2 out of 69
+Processing orbit section 3 out of 69
+Processing orbit section 4 out of 69
+Processing orbit section 5 out of 69
+Processing orbit section 6 out of 69
+Processing orbit section 7 out of 69
+Processing orbit section 8 out of 69
+Processing orbit section 9 out of 69
+Processing orbit section 10 out of 69
+Processing orbit section 11 out of 69
+Processing orbit section 12 out of 69
+Processing orbit section 13 out of 69
+Processing orbit section 14 out of 69
+Processing orbit section 15 out of 69
+Processing orbit section 16 out of 69
+Processing orbit section 17 out of 69
+Processing orbit section 18 out of 69
+Processing orbit section 19 out of 69
+Processing orbit section 20 out of 69
+Processing orbit section 21 out of 69
+Processing orbit section 22 out of 69
+Processing orbit section 23 out of 69
+Processing orbit section 24 out of 69
+Processing orbit section 25 out of 69
+Processing orbit section 26 out of 69
+Processing orbit section 27 out of 69
+Processing orbit section 28 out of 69
+Processing orbit section 29 out of 69
+Processing orbit section 30 out of 69
+Processing orbit section 31 out of 69
+Processing orbit section 32 out of 69
+Processing orbit section 33 out of 69
+Processing orbit section 34 out of 69
+Processing orbit section 35 out of 69
+Processing orbit section 36 out of 69
+Processing orbit section 37 out of 69
+Processing orbit section 38 out of 69
+Processing orbit section 39 out of 69
+Processing orbit section 40 out of 69
+Processing orbit section 41 out of 69
+Processing orbit section 42 out of 69
+Processing orbit section 43 out of 69
+Processing orbit section 44 out of 69
+Processing orbit section 45 out of 69
+Processing orbit section 46 out of 69
+Processing orbit section 47 out of 69
+Processing orbit section 48 out of 69
+Processing orbit section 49 out of 69
+Processing orbit section 50 out of 69
+Processing orbit section 51 out of 69
+Processing orbit section 52 out of 69
+Processing orbit section 53 out of 69
+Processing orbit section 54 out of 69
+Processing orbit section 55 out of 69
+Processing orbit section 56 out of 69
+Processing orbit section 57 out of 69
+Processing orbit section 58 out of 69
+Processing orbit section 59 out of 69
+Processing orbit section 60 out of 69
+Processing orbit section 61 out of 69
+Processing orbit section 62 out of 69
+Processing orbit section 63 out of 69
+Processing orbit section 64 out of 69
+Processing orbit section 65 out of 69
+Processing orbit section 66 out of 69
+Processing orbit section 67 out of 69
+Processing orbit section 68 out of 69
+Processing orbit section 69 out of 69
+Orbit 3: drift = -1.248216e-05 m/s | change = 2.576e-07 m/s | error = 2.576e-07 m/s (2.06e-02 rel.) | max deep correction = 3.798 K | T surface 88.5..420.8 K
+Processing orbit section 1 out of 69
+Processing orbit section 2 out of 69
+Processing orbit section 3 out of 69
+Processing orbit section 4 out of 69
+Processing orbit section 5 out of 69
+Processing orbit section 6 out of 69
+Processing orbit section 7 out of 69
+Processing orbit section 8 out of 69
+Processing orbit section 9 out of 69
+Processing orbit section 10 out of 69
+Processing orbit section 11 out of 69
+Processing orbit section 12 out of 69
+Processing orbit section 13 out of 69
+Processing orbit section 14 out of 69
+Processing orbit section 15 out of 69
+Processing orbit section 16 out of 69
+Processing orbit section 17 out of 69
+Processing orbit section 18 out of 69
+Processing orbit section 19 out of 69
+Processing orbit section 20 out of 69
+Processing orbit section 21 out of 69
+Processing orbit section 22 out of 69
+Processing orbit section 23 out of 69
+Processing orbit section 24 out of 69
+Processing orbit section 25 out of 69
+Processing orbit section 26 out of 69
+Processing orbit section 27 out of 69
+Processing orbit section 28 out of 69
+Processing orbit section 29 out of 69
+Processing orbit section 30 out of 69
+Processing orbit section 31 out of 69
+Processing orbit section 32 out of 69
+Processing orbit section 33 out of 69
+Processing orbit section 34 out of 69
+Processing orbit section 35 out of 69
+Processing orbit section 36 out of 69
+Processing orbit section 37 out of 69
+Processing orbit section 38 out of 69
+Processing orbit section 39 out of 69
+Processing orbit section 40 out of 69
+Processing orbit section 41 out of 69
+Processing orbit section 42 out of 69
+Processing orbit section 43 out of 69
+Processing orbit section 44 out of 69
+Processing orbit section 45 out of 69
+Processing orbit section 46 out of 69
+Processing orbit section 47 out of 69
+Processing orbit section 48 out of 69
+Processing orbit section 49 out of 69
+Processing orbit section 50 out of 69
+Processing orbit section 51 out of 69
+Processing orbit section 52 out of 69
+Processing orbit section 53 out of 69
+Processing orbit section 54 out of 69
+Processing orbit section 55 out of 69
+Processing orbit section 56 out of 69
+Processing orbit section 57 out of 69
+Processing orbit section 58 out of 69
+Processing orbit section 59 out of 69
+Processing orbit section 60 out of 69
+Processing orbit section 61 out of 69
+Processing orbit section 62 out of 69
+Processing orbit section 63 out of 69
+Processing orbit section 64 out of 69
+Processing orbit section 65 out of 69
+Processing orbit section 66 out of 69
+Processing orbit section 67 out of 69
+Processing orbit section 68 out of 69
+Processing orbit section 69 out of 69
+Orbit 4: drift = -1.250459e-05 m/s | change = -2.243e-08 m/s | error = 2.243e-08 m/s (1.79e-03 rel.) | max deep correction = 0.840 K | T surface 89.7..420.8 K
+Processing orbit section 1 out of 69
+Processing orbit section 2 out of 69
+Processing orbit section 3 out of 69
+Processing orbit section 4 out of 69
+Processing orbit section 5 out of 69
+Processing orbit section 6 out of 69
+Processing orbit section 7 out of 69
+Processing orbit section 8 out of 69
+Processing orbit section 9 out of 69
+Processing orbit section 10 out of 69
+Processing orbit section 11 out of 69
+Processing orbit section 12 out of 69
+Processing orbit section 13 out of 69
+Processing orbit section 14 out of 69
+Processing orbit section 15 out of 69
+Processing orbit section 16 out of 69
+Processing orbit section 17 out of 69
+Processing orbit section 18 out of 69
+Processing orbit section 19 out of 69
+Processing orbit section 20 out of 69
+Processing orbit section 21 out of 69
+Processing orbit section 22 out of 69
+Processing orbit section 23 out of 69
+Processing orbit section 24 out of 69
+Processing orbit section 25 out of 69
+Processing orbit section 26 out of 69
+Processing orbit section 27 out of 69
+Processing orbit section 28 out of 69
+Processing orbit section 29 out of 69
+Processing orbit section 30 out of 69
+Processing orbit section 31 out of 69
+Processing orbit section 32 out of 69
+Processing orbit section 33 out of 69
+Processing orbit section 34 out of 69
+Processing orbit section 35 out of 69
+Processing orbit section 36 out of 69
+Processing orbit section 37 out of 69
+Processing orbit section 38 out of 69
+Processing orbit section 39 out of 69
+Processing orbit section 40 out of 69
+Processing orbit section 41 out of 69
+Processing orbit section 42 out of 69
+Processing orbit section 43 out of 69
+Processing orbit section 44 out of 69
+Processing orbit section 45 out of 69
+Processing orbit section 46 out of 69
+Processing orbit section 47 out of 69
+Processing orbit section 48 out of 69
+Processing orbit section 49 out of 69
+Processing orbit section 50 out of 69
+Processing orbit section 51 out of 69
+Processing orbit section 52 out of 69
+Processing orbit section 53 out of 69
+Processing orbit section 54 out of 69
+Processing orbit section 55 out of 69
+Processing orbit section 56 out of 69
+Processing orbit section 57 out of 69
+Processing orbit section 58 out of 69
+Processing orbit section 59 out of 69
+Processing orbit section 60 out of 69
+Processing orbit section 61 out of 69
+Processing orbit section 62 out of 69
+Processing orbit section 63 out of 69
+Processing orbit section 64 out of 69
+Processing orbit section 65 out of 69
+Processing orbit section 66 out of 69
+Processing orbit section 67 out of 69
+Processing orbit section 68 out of 69
+Processing orbit section 69 out of 69
+Orbit 5: drift = -1.249621e-05 m/s | change = 8.378e-09 m/s | error = 8.378e-09 m/s (6.70e-04 rel.) | max deep correction = 0.076 K | T surface 89.7..420.8 K
+Convergence target achieved after 1 days.
+Final temperature error: 0.017968105878756545 K
+Max temperature error: 0.059951485984043984 K
+Solver execution time: 15323.339159965515 seconds
+Full run time: 15324.535311222076 seconds
+Model run complete.
+
+Exporting insolation and temperature for facets 0 and 1...
+  facet 0: insolation_data/facet_0.csv, temperature_data/facet_0.csv
+  facet 1: insolation_data/facet_1.csv, temperature_data/facet_1.csv

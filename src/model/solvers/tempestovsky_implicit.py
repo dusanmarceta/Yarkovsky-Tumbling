@@ -16,6 +16,15 @@ eliminated from the bottom up, which leaves a single scalar nonlinear equation f
 temperature (because of the T^4 emission term). That is solved exactly with Newton's method,
 and the subsurface temperatures are then obtained by back substitution.
 
+The layers may have different thicknesses (simulation.layer_spacings, see Simulation.setup_layer_grid).
+The nodes are at depths z_0 = 0 < z_1 < ... < z_{n-1}, with spacings h_i = z_{i+1} - z_i. In the finite-volume
+form an interior node i holds the slab between the midpoints to its neighbours, V_i = (h_{i-1} + h_i)/2, and
+    rho*C*V_i*dT_i/dt = k*(T_{i+1} - T_i)/h_i - k*(T_i - T_{i-1})/h_{i-1},
+so each interior row has the coefficients aW_i = kappa*dt/(V_i*h_{i-1}) and aE_i = kappa*dt/(V_i*h_i). The
+surface node holds half of the first spacing, h_0/2, and couples to node 1 with a0 = kappa*dt/h_0^2. With
+equal spacings aW = aE = a0 = kappa*dt/dz^2 and the scheme is the uniform one. The system stays tridiagonal,
+so the elimination, the Newton solve for the surface and the backward Euler fallback are unchanged.
+
 Config options (only used by this solver):
     implicit_timesteps_per_day: number of timesteps per rotation (default 200)
     implicit_theta:             0.5 (Crank-Nicolson, default) ... 1.0 (backward Euler)
@@ -23,6 +32,8 @@ Config options (only used by this solver):
                                 surface energy balance and in the Yarkovsky force (default false).
                                 Used to compare with the linear Yarkovsky theory (Vokrouhlicky).
     linearization_temperature:  T0: "T_av" (default), "T_star" or a number in K
+    layer_grid, first_layer_thickness, layer_growth_ratio, n_seasonal_skin_depths: depth grid, see
+                                Simulation.setup_layer_grid
 '''
 
 import numpy as np
@@ -32,40 +43,61 @@ import astropy.constants as const
 from .tempestovsky import YarkovskySolver, calculate_secondary_radiation
 
 
+def conduction_coefficients(spacings, kappa_dt):
+    '''
+    Conduction coefficients of the depth grid (see the module docstring).
+    spacings: (n_layers - 1,) distances between consecutive nodes [m]; kappa_dt: kappa * dt [m^2].
+    Returns a0 (surface half cell, scalar) and aW, aE (n_layers,), zero at the surface and bottom rows.
+    '''
+    h = np.ascontiguousarray(spacings, dtype=np.float64)
+    n = h.shape[0] + 1
+    aW = np.zeros(n)
+    aE = np.zeros(n)
+    volume = 0.5 * (h[:-1] + h[1:])
+    aW[1:-1] = kappa_dt / (volume * h[:-1])
+    aE[1:-1] = kappa_dt / (volume * h[1:])
+    a0 = kappa_dt / h[0]**2
+    return a0, aW, aE
+
+
 @jit(nopython=True, cache=True)
-def elimination_coefficients(n, a, theta, bottom_fixed):
+def scheme_coefficients(aW, aE, theta, bottom_fixed):
     '''
-    Coefficients of the bottom-up elimination, T[i] = p[i] + q[i] * T[i-1], that do not depend on
-    the temperatures (q and the reciprocal pivots inv_d). They are the same for every facet and every timestep.
+    Coefficients of the bottom-up elimination, T[i] = p[i] + q[i] * T[i-1], that do not depend on the
+    temperatures: q, the reciprocal pivots inv_d, and the implicit (tE = theta*aE) and explicit
+    (eW, eE = (1 - theta)*aW, aE) weights of the interior rows. They are the same for every facet and timestep.
     '''
-    ta = theta * a
+    n = aW.shape[0]
+    tE = theta * aE
+    eW = (1.0 - theta) * aW
+    eE = (1.0 - theta) * aE
     q = np.empty(n)
     inv_d = np.ones(n)
     q[n - 1] = 0.0 if bottom_fixed else 1.0
     for i in range(n - 2, 0, -1):
-        inv_d[i] = 1.0 / (1.0 + 2.0 * ta - ta * q[i + 1])
-        q[i] = ta * inv_d[i]
-    return q, inv_d
+        inv_d[i] = 1.0 / (1.0 + theta * (aW[i] + aE[i]) - tE[i] * q[i + 1])
+        q[i] = theta * aW[i] * inv_d[i]
+    return q, inv_d, tE, eW, eE
 
 
 @jit(nopython=True, cache=True)
-def surface_temperature(T_old, p, q, inv_d, source, rad_coeff, a, theta, T_ref):
+def surface_temperature(T_old, p, q, inv_d, tE, eW, eE, source, rad_coeff, a0, theta, T_ref):
     '''
     Eliminate the interior rows of one column from the bottom up (T[i] = p[i] + q[i] * T[i-1], fills p)
     and solve the surface energy balance for the new surface temperature. T_old is only read, and
     p[n-1] must already hold the bottom boundary. Returns the new surface temperature.
     '''
     n = T_old.shape[0]
-    ta = theta * a
-    ea = (1.0 - theta) * a
 
     # Eliminate interior rows from the bottom up: T[i] = p[i] + q[i] * T[i-1]
     for i in range(n - 2, 0, -1):
-        rhs = T_old[i] + ea * (T_old[i + 1] - 2.0 * T_old[i] + T_old[i - 1])
-        p[i] = (rhs + ta * p[i + 1]) * inv_d[i]
+        rhs = T_old[i] + eE[i] * (T_old[i + 1] - T_old[i]) - eW[i] * (T_old[i] - T_old[i - 1])
+        p[i] = (rhs + tE[i] * p[i + 1]) * inv_d[i]
 
-    # Surface node holds half a layer (finite volume), so its energy balance is multiplied by 2:
+    # Surface node holds half of the first spacing (finite volume), so its energy balance is multiplied by 2:
     # x*(1 + 2*ta*(1 - q1)) + 2*theta*rad*x^4 = R
+    ta = theta * a0
+    ea = (1.0 - theta) * a0
     T0 = T_old[0]
     lin = 1.0 + 2.0 * ta * (1.0 - q[1])
 
@@ -99,20 +131,20 @@ def surface_temperature(T_old, p, q, inv_d, source, rad_coeff, a, theta, T_ref):
 
 
 @jit(nopython=True, cache=True)
-def implicit_column_step(T_old, T_new, p, q, inv_d, q_be, inv_d_be, source, source_be, rad_coeff, a, theta,
-                         bottom_fixed, T_ref=0.0):
+def implicit_column_step(T_old, T_new, p, q, inv_d, tE, eW, eE, q_be, inv_d_be, tE_be,
+                         source, source_be, rad_coeff, a0, theta, bottom_fixed, T_ref=0.0):
     '''
     Advance one facet's temperature column by one timestep. Returns 1 if the backward Euler fallback
     was used, otherwise 0.
 
     T_old, T_new: (n_layers,) temperatures before/after the step (may be the same array)
     p:            (n_layers,) scratch array
-    q, inv_d:     from elimination_coefficients (with the same a, theta and bottom_fixed)
-    q_be, inv_d_be: the same for theta = 1 (backward Euler fallback)
+    q, inv_d, tE, eW, eE: from scheme_coefficients (with the same grid, theta and bottom_fixed)
+    q_be, inv_d_be, tE_be: the same for theta = 1 (backward Euler fallback; its eW, eE are zero)
     source:       explicit surface heating for this step, in K (insolation*const1 + self heating)
     source_be:    the same with the insolation at the end of the step only (theta = 1)
-    rad_coeff:    emission coefficient, in K^-3 (emissivity*sigma*dt / (dz*rho*c))
-    a:            kappa*dt/dz^2
+    rad_coeff:    emission coefficient, in K^-3 (emissivity*sigma*dt / (h0*rho*c))
+    a0:           kappa*dt/h0^2, h0 the first spacing
     theta:        implicitness, 0.5 = Crank-Nicolson, 1 = backward Euler
     bottom_fixed: True keeps the deepest layer at its current temperature (as in the explicit
                   diurnal loop), False makes it insulating, T[-1] = T[-2] (as in the explicit orbit loop)
@@ -128,10 +160,11 @@ def implicit_column_step(T_old, T_new, p, q, inv_d, q_be, inv_d_be, source, sour
     p[n - 1] = T_old[n - 1] if bottom_fixed else 0.0
 
     fallback = 0
-    x = surface_temperature(T_old, p, q, inv_d, source, rad_coeff, a, theta, T_ref)
+    x = surface_temperature(T_old, p, q, inv_d, tE, eW, eE, source, rad_coeff, a0, theta, T_ref)
     if not x >= 0.0:    # negative or NaN (0 K is a facet that starts at 0 K and stays dark)
         fallback = 1
-        x = surface_temperature(T_old, p, q_be, inv_d_be, source_be, rad_coeff, a, 1.0, T_ref)
+        zero = np.zeros(n)
+        x = surface_temperature(T_old, p, q_be, inv_d_be, tE_be, zero, zero, source_be, rad_coeff, a0, 1.0, T_ref)
         q = q_be
 
     # Back substitution (T_old is not read any more, so T_new may be the same array)
@@ -142,32 +175,33 @@ def implicit_column_step(T_old, T_new, p, q, inv_d, q_be, inv_d_be, source, sour
 
 
 @jit(nopython=True, parallel=True, cache=True)
-def implicit_orbit_step(layer_temperatures, insolation, prev_insolation, const1, rad_coeff, a, theta, T_ref):
+def implicit_orbit_step(layer_temperatures, insolation, prev_insolation, const1, rad_coeff, a0,
+                        q, inv_d, tE, eW, eE, q_be, inv_d_be, tE_be, theta, T_ref):
     '''One orbit timestep for all facets, in place (parallel over facets). layer_temperatures: (n_facets, n_layers).
-    Returns the number of facets that needed the backward Euler fallback.'''
+    The scheme coefficients (scheme_coefficients with bottom_fixed False, for theta and for 1) are computed once
+    per run by the caller. Returns the number of facets that needed the backward Euler fallback.'''
     n_facets, n_layers = layer_temperatures.shape
-    q, inv_d = elimination_coefficients(n_layers, a, theta, False)
-    q_be, inv_d_be = elimination_coefficients(n_layers, a, 1.0, False)
     fallbacks = np.zeros(n_facets, dtype=np.int64)
     for i in prange(n_facets):
         p = np.empty(n_layers)
-        fallbacks[i] = implicit_column_step(layer_temperatures[i], layer_temperatures[i], p, q, inv_d, q_be, inv_d_be,
+        fallbacks[i] = implicit_column_step(layer_temperatures[i], layer_temperatures[i], p,
+                                            q, inv_d, tE, eW, eE, q_be, inv_d_be, tE_be,
                                             (theta * insolation[i] + (1.0 - theta) * prev_insolation[i]) * const1,
-                                            insolation[i] * const1, rad_coeff, a, theta, False, T_ref)
+                                            insolation[i] * const1, rad_coeff, a0, theta, False, T_ref)
     return fallbacks.sum()
 
 
 @jit(nopython=True, cache=True)
 def implicit_diurnal_day(temperatures, layer_temperatures, insolation, visible_facets_list,
-                         view_factors_list, const1, const2, a, self_heating_const,
+                         view_factors_list, const1, const2, a0, aW, aE, self_heating_const,
                          timesteps_per_day, n_layers, include_self_heating, theta, T_ref):
     '''Implicit counterpart of calculate_temperatures in tempestovsky.py (same column swapping).'''
     n_facets = temperatures.shape[0]
     current_column = 0
     prev_column = 1
     p = np.empty(n_layers)
-    q, inv_d = elimination_coefficients(n_layers, a, theta, True)
-    q_be, inv_d_be = elimination_coefficients(n_layers, a, 1.0, True)
+    q, inv_d, tE, eW, eE = scheme_coefficients(aW, aE, theta, True)
+    q_be, inv_d_be, tE_be, eW_be, eE_be = scheme_coefficients(aW, aE, 1.0, True)
 
     for time_step in range(timesteps_per_day):
         current_column, prev_column = prev_column, current_column
@@ -187,7 +221,8 @@ def implicit_diurnal_day(temperatures, layer_temperatures, insolation, visible_f
                 source_be += self_heating
 
             implicit_column_step(layer_temperatures[i, prev_column], layer_temperatures[i, current_column],
-                                 p, q, inv_d, q_be, inv_d_be, source, source_be, const2, a, theta, True, T_ref)
+                                 p, q, inv_d, tE, eW, eE, q_be, inv_d_be, tE_be, source, source_be,
+                                 const2, a0, theta, True, T_ref)
             temperatures[i, time_step] = layer_temperatures[i, current_column, 0]
 
     return temperatures
@@ -199,6 +234,8 @@ class YarkovskyImplicitSolver(YarkovskySolver):
         self.name = "tempestovsky_implicit"
         self.prev_insolation = None
         self.fallback_steps = 0     # facet steps redone with backward Euler (see implicit_column_step)
+        self._grid = None           # cached conduction coefficients of the depth grid (see grid_coefficients)
+        self._orbit_scheme = None   # cached scheme coefficients of the orbit steps (see orbit_step)
 
     def theta(self, simulation):
         return float(getattr(simulation, 'implicit_theta', 0.5))
@@ -228,14 +265,34 @@ class YarkovskyImplicitSolver(YarkovskySolver):
         simulation.T_lin_ref = T_ref
         return T_ref
 
+    def grid_coefficients(self, simulation):
+        '''
+        Conduction coefficients (a0, aW, aE) of the depth grid for the current time step, cached. The spacings
+        come from Simulation.setup_layer_grid; without them the grid is uniform with simulation.layer_thickness.
+        '''
+        key = (simulation.delta_t, simulation.thermal_diffusivity)
+        if self._grid is None or self._grid[0] != key:
+            spacings = getattr(simulation, 'layer_spacings', None)
+            if spacings is None:
+                spacings = np.full(simulation.n_layers - 1, simulation.layer_thickness)
+            if len(spacings) != simulation.n_layers - 1:
+                raise ValueError(f'{len(spacings)} layer spacings for {simulation.n_layers} layers')
+            a0, aW, aE = conduction_coefficients(spacings, simulation.thermal_diffusivity * simulation.delta_t)
+            self._grid = (key, a0, aW, aE)
+            self._orbit_scheme = None
+        return self._grid[1:]
+
     def diurnal_day(self, thermal_data, simulation, config, const1, const2, const3, self_heating_const):
+        # const1, const2 and self_heating_const refer to the surface node (simulation.layer_thickness is the
+        # first spacing); const3 (kappa*dt/dz^2 of a uniform grid) is replaced by the grid coefficients
+        a0, aW, aE = self.grid_coefficients(simulation)
         return implicit_diurnal_day(
             thermal_data.temperatures,
             thermal_data.layer_temperatures,
             thermal_data.insolation,
             thermal_data.visible_facets,
             thermal_data.thermal_view_factors,
-            const1, const2, const3, self_heating_const,
+            const1, const2, a0, aW, aE, self_heating_const,
             simulation.timesteps_per_day, simulation.n_layers,
             config.include_self_heating, self.theta(simulation),
             self.linearization_temperature(simulation)
@@ -246,17 +303,24 @@ class YarkovskyImplicitSolver(YarkovskySolver):
         if not T.flags['C_CONTIGUOUS']:
             T = np.ascontiguousarray(T)
 
-        heat_capacity = simulation.density * simulation.specific_heat_capacity * simulation.layer_thickness
-        const1 = simulation.delta_t / heat_capacity
-        rad_coeff = simulation.emissivity * const.sigma_sb.value * simulation.delta_t / heat_capacity
-        a = simulation.thermal_diffusivity * simulation.delta_t / simulation.layer_thickness**2
+        a0, aW, aE = self.grid_coefficients(simulation)
+        theta = self.theta(simulation)
+        if self._orbit_scheme is None or self._orbit_scheme[0] != theta:
+            # the surface node holds half of the first spacing; simulation.layer_thickness is that spacing
+            heat_capacity = simulation.density * simulation.specific_heat_capacity * simulation.layer_thickness
+            const1 = simulation.delta_t / heat_capacity
+            rad_coeff = simulation.emissivity * const.sigma_sb.value * simulation.delta_t / heat_capacity
+            q, inv_d, tE, eW, eE = scheme_coefficients(aW, aE, theta, False)
+            q_be, inv_d_be, tE_be, _, _ = scheme_coefficients(aW, aE, 1.0, False)
+            self._orbit_scheme = (theta, const1, rad_coeff, (q, inv_d, tE, eW, eE, q_be, inv_d_be, tE_be))
+        _, const1, rad_coeff, scheme = self._orbit_scheme
 
         current_insolation = np.ascontiguousarray(current_insolation, dtype=np.float64)
         if self.prev_insolation is None:
             self.prev_insolation = current_insolation
 
         self.fallback_steps += implicit_orbit_step(T, current_insolation, self.prev_insolation,
-                                                   const1, rad_coeff, a, self.theta(simulation),
+                                                   const1, rad_coeff, a0, *scheme, theta,
                                                    self.linearization_temperature(simulation))
         self.prev_insolation = current_insolation
         return T

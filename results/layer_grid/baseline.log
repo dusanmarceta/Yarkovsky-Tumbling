@@ -1,0 +1,8 @@
+baseline_S3: 72 s
+baseline_S1: 73 s
+baseline_S2: 74 s
+baseline_AP: 127 s
+S1           drift 1.1821844743136272e-05  orbits 4  time 72.7
+S2           drift 1.3160800455135606e-05  orbits 4  time 73.8
+S3           drift -2.424575036151426e-06  orbits 4  time 71.6
+AP           drift -8.017591547321696e-06  orbits 4  time 127.0
