@@ -1,0 +1,68 @@
+Fiksna rotacija sa periodom od 6.0000 h
+izracunati period: 6.0
+
+Derived model parameters:
+Number of timesteps per day: 200
+Layer thickness: 0.011719646537683053 m
+Thermal inertia: 1000.0 W m^-2 K^-1 s^0.5
+Skin depth: 0.11726460285670078 m
+
+ Number of facets: 80
+Loading existing visible facets...
+Converting visible facets:   0%|          | 0/80 [00:00<?, ?it/s]Converting visible facets: 100%|██████████| 80/80 [00:00<00:00, 657930.04it/s]
+Visible facets load time: 0.00 seconds
+orbital_period: 1.0
+current sunlight direction: [ 1.0000000e+00 -1.2246468e-16  0.0000000e+00]
+current sun distance: 1.0
+Calculating initial temperatures.
+
+Initial temperatures calculated for 80 facets.
+Saving temps:   0%|          | 0/80 [00:00<?, ?it/s]Saving temps: 100%|██████████| 80/80 [00:00<00:00, 69241.50it/s]
+Initial temperatures saved for all facets.
+Time taken to calculate initial temperatures: 0.24 seconds
+Running main simulation loop.
+
+Convergence target: 0.1 K with mean convergence method.
+
+Day: 0 | Mean Temperature error: 1.180688 K | Max Temp Error: 4.183914 K
+**********************************************
+**********************************************
+**********************************************
+Diurnal Initialization finished
+delta t 108.0
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+**********************************************
+       Seasonal Initialization finished       
+**********************************************
+**********************************************
+**********************************************
+Orbit: 292206 timesteps in 2 sections (max_insolation_memory_mb = 500)
+Processing orbit section 1 out of 2
+Processing orbit section 2 out of 2
+Orbit 1: drift = -8.011825e-06 m/s | max deep correction = 211.229 K | T surface 0.0..391.6 K
+Processing orbit section 1 out of 2
+Processing orbit section 2 out of 2
+Orbit 2: drift = -8.652982e-06 m/s | change = -6.412e-07 m/s | error = 6.412e-07 m/s (7.41e-02 rel.) | max deep correction = 36.991 K | T surface 128.7..391.5 K
+Processing orbit section 1 out of 2
+Processing orbit section 2 out of 2
+Orbit 3: drift = -8.577081e-06 m/s | change = 7.590e-08 m/s | error = 7.590e-08 m/s (8.85e-03 rel.) | max deep correction = 7.155 K | T surface 143.0..390.4 K
+Processing orbit section 1 out of 2
+Processing orbit section 2 out of 2
+Orbit 4: drift = -8.586058e-06 m/s | change = -8.977e-09 m/s | error = 8.977e-09 m/s (1.05e-03 rel.) | max deep correction = 1.394 K | T surface 143.5..390.4 K
+Processing orbit section 1 out of 2
+Processing orbit section 2 out of 2
+Orbit 5: drift = -8.584835e-06 m/s | change = 1.223e-09 m/s | error = 1.223e-09 m/s (1.42e-04 rel.) | max deep correction = 0.273 K | T surface 143.5..390.4 K
+Convergence target achieved after 1 days.
+Final temperature error: 1.1806881278242103 K
+Max temperature error: 4.183914498072227 K
+Solver execution time: 1280.2480583190918 seconds
+Full run time: 1281.5980234146118 seconds
+Model run complete.
+
+Exporting insolation and temperature for facets 0 and 1...
+  facet 0: insolation_data/facet_0.csv, temperature_data/facet_0.csv
+  facet 1: insolation_data/facet_1.csv, temperature_data/facet_1.csv

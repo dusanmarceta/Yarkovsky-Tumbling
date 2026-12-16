@@ -1,0 +1,2 @@
+Processing orbit section 1 out of 1
+Orbit 5: drift = -8.360599e-06 m/s | change = 1.576e-09 m/s | error = 1.576e-09 m/s (1.88e-04 rel.) | max deep correction = 0.614 K | T surface 213.0..478.8 K

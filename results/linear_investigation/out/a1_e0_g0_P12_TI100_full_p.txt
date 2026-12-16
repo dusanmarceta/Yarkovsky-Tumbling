@@ -1,0 +1,2 @@
+Processing orbit section 1 out of 1
+Orbit 3: drift = 1.513911e-05 m/s | change = -2.916e-09 m/s | error = 2.916e-09 m/s (1.93e-04 rel.) | max deep correction = 1.642 K | T surface 156.4..389.2 K

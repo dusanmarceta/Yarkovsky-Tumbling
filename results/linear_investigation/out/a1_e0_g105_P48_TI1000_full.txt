@@ -1,0 +1,13 @@
+drift (m/s): -1.0287667436553018e-05
+drift last orbit (m/s): -1.0287667436553018e-05
+drift extrapolated (m/s): None
+estimated error (m/s): 7.013248829095209e-09
+converged: True
+valid: True
+T surface min, max last orbit (K): 143.14602193518868 392.97463785266774
+backward Euler fallback steps: 0
+orbits: 4
+orbit 1: -9.76214865448626e-06
+orbit 2: -1.0347175344918226e-05
+orbit 3: -1.0280654187723923e-05
+orbit 4: -1.0287667436553018e-05
