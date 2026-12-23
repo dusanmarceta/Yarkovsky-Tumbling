@@ -249,7 +249,13 @@ def trapezoid_average(time, deltaT, fun, npoints):
     return average
 
 
-def yarkovsky_vf(semiaxm, ecc, posvel, rho, K0, C, R, gam, rotPer, alpha, epsi, expo):
+def yarkovsky_vf(semiaxm, ecc, posvel, rho, K0, C, R, gam, rotPer, alpha, epsi, expo,
+                 pole_longitude=0.0, component='total'):
+    '''
+    pole_longitude: longitude of the spin axis in the orbital frame, measured from the perihelion [deg]
+                    (0 = spin axis in the plane of the perihelion direction and the orbit normal)
+    component:      'total', 'diurnal' or 'seasonal'
+    '''
     pos = np.array(posvel[:3])
     vel = np.array(posvel[3:])
     
@@ -277,7 +283,8 @@ def yarkovsky_vf(semiaxm, ecc, posvel, rho, K0, C, R, gam, rotPer, alpha, epsi, 
     ld = ls * np.sqrt(omega_rev / omega_rot)
     
     # Računanje e1
-    e1 = np.array([np.sin(gam_rad), 0.0, np.cos(gam_rad)])
+    lam_rad = pole_longitude * deg2rad
+    e1 = np.array([np.sin(gam_rad) * np.cos(lam_rad), np.sin(gam_rad) * np.sin(lam_rad), np.cos(gam_rad)])
     
     # Računanje e2
     e2 = cross_prod(verspos, e1)
@@ -320,14 +327,21 @@ def yarkovsky_vf(semiaxm, ecc, posvel, rho, K0, C, R, gam, rotPer, alpha, epsi, 
     coeff1 = gamma2bar * np.dot(verspos, e1) + gamma1bar * np.dot(aux, e1)
     
     # Računanje ukupnog vektorskog polja Yarkovskog pomaka
-    yarko = kappa * (coeff1 * e1 + gamma1 * e2 + gamma2 * e3)
-    
+    if component == 'diurnal':
+        yarko = kappa * (gamma1 * e2 + gamma2 * e3)
+    elif component == 'seasonal':
+        yarko = kappa * coeff1 * e1
+    else:
+        yarko = kappa * (coeff1 * e1 + gamma1 * e2 + gamma2 * e3)
+
     return yarko
 
 
 
 
-def yarko_eccentric(semiaxm, ecc, rho, K, C, R, gam, rotPer, alpha, epsi, expo):
+def yarko_eccentric(semiaxm, ecc, rho, K, C, R, gam, rotPer, alpha, epsi, expo,
+                    pole_longitude=0.0, component='total'):
+    '''Orbit-averaged da/dt [m/s]. pole_longitude [deg] and component as in yarkovsky_vf.'''
     npoints = 1000
     mAst = 4.0 * np.pi * rho * R**3 / 3.0
     mu = gmsun + uGc * mAst
@@ -360,7 +374,8 @@ def yarko_eccentric(semiaxm, ecc, rho, K, C, R, gam, rotPer, alpha, epsi, expo):
         vel = car[3:]
         
         # Compute the Yarkovsky vector field
-        yarko = yarkovsky_vf(semiaxm, ecc, car, rho, K, C, R, gam, rotPer, alpha, epsi, expo)
+        yarko = yarkovsky_vf(semiaxm, ecc, car, rho, K, C, R, gam, rotPer, alpha, epsi, expo,
+                             pole_longitude, component)
         
         # Vary the force with the eccentricity of the orbit
         dldu = 1.0 - ecc * np.cos(u)
